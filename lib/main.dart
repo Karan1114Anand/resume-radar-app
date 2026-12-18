@@ -4,6 +4,7 @@ import 'screens/account_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/unlock_screen.dart';
 import 'screens/saved_jobs_screen.dart';
 import 'storage.dart';
 import 'theme.dart';
@@ -39,11 +40,22 @@ class _RootGate extends StatefulWidget {
 
 class _RootGateState extends State<_RootGate> {
   bool? _onboarded;
+  bool _locked = false;
 
   @override
   void initState() {
     super.initState();
-    Storage.readOnboarded().then((v) => setState(() => _onboarded = v));
+    _init();
+  }
+
+  Future<void> _init() async {
+    final onboarded = await Storage.readOnboarded();
+    final locked = onboarded && await Storage.needsUnlock();
+    if (!mounted) return;
+    setState(() {
+      _onboarded = onboarded;
+      _locked = locked;
+    });
   }
 
   @override
@@ -53,6 +65,9 @@ class _RootGateState extends State<_RootGate> {
     }
     if (_onboarded == false) {
       return OnboardingScreen(onDone: () => setState(() => _onboarded = true));
+    }
+    if (_locked) {
+      return UnlockScreen(onUnlocked: () => setState(() => _locked = false));
     }
     return const _AppShell();
   }

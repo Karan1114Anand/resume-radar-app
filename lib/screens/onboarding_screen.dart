@@ -9,8 +9,8 @@ import '../widgets/logo.dart';
 /// plus a local password. ResumeRadar has no backend of its own — every
 /// request goes straight from this device to Groq/Tavily with these keys, so
 /// both are required. The password never leaves this screen in plaintext
-/// once set (only a salted hash is stored) — it's used later, in Account, to
-/// reveal the saved keys before editing them.
+/// once set. It encrypts the saved keys on this device and is asked for once
+/// each time the app is opened.
 class OnboardingScreen extends StatefulWidget {
   final VoidCallback onDone;
   const OnboardingScreen({super.key, required this.onDone});
@@ -50,8 +50,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
 
     setState(() => _saving = true);
-    await Storage.writeKeys(groq, tavily);
     await Storage.setPassword(password);
+    await Storage.writeKeys(groq, tavily);
     await Storage.markOnboarded();
     if (mounted) widget.onDone();
   }

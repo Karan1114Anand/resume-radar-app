@@ -76,7 +76,7 @@ Without `android/key.properties` the release build falls back to the debug key, 
 lib/
   main.dart               app shell, bottom navigation
   api_client.dart         what the screens call; loads saved keys
-  storage.dart            secure key storage, password hash, profile, saved jobs
+  storage.dart            encrypted key storage, password verifier, profile, saved jobs
   models.dart             résumé profile, job, contact, email models
   theme.dart              palette and text styles
   services/
@@ -90,7 +90,7 @@ lib/
 
 ## Privacy and security
 
-Keys are kept in Android Keystore-backed storage, and your résumé, profile and saved jobs stay on the device. The only network calls go to Groq and Tavily, over HTTPS. Résumé text is included in the requests you trigger, so it is subject to those services' policies. See [SECURITY.md](SECURITY.md) for details and limits.
+Keys are encrypted under your password (AES-256-GCM, key derived with PBKDF2) before going into Android Keystore-backed storage, and you unlock once per app launch. A rooted phone can still read them from memory while the app is unlocked. Also, your résumé, profile and saved jobs stay on the device. The only network calls go to Groq and Tavily, over HTTPS. Résumé text is included in the requests you trigger, so it is subject to those services' policies. See [SECURITY.md](SECURITY.md) for details and limits.
 
 ## License
 

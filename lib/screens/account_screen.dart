@@ -4,11 +4,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../storage.dart';
 import '../theme.dart';
 
-/// Account tab: this device's own Groq + Tavily keys, hidden behind the local
-/// password set at sign-up. Entering the password reveals the saved values so
-/// they can be checked or updated; the keys themselves are still used for
-/// every request whether or not the tab is unlocked — the password only gates
-/// *viewing* them here.
+/// Account tab: this device's own Groq + Tavily keys. They are stored
+/// encrypted under the local password; the app asks for it once when it
+/// opens, so by the time this tab shows the keys are already unlocked.
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
 
@@ -19,7 +17,6 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   final _groqController = TextEditingController();
   final _tavilyController = TextEditingController();
-  final _unlockController = TextEditingController();
   final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -29,10 +26,8 @@ class _AccountScreenState extends State<AccountScreen> {
 
   bool _loading = true;
   bool _hasKeys = false;
-  bool _hasPassword = true; // assume set until _load says otherwise, to avoid a flash of the bootstrap form
   bool _unlocked = false;
   bool _showChangePassword = false;
-  String _unlockError = '';
   String _status = '';
 
   @override
@@ -47,25 +42,12 @@ class _AccountScreenState extends State<AccountScreen> {
     if (!mounted) return;
     setState(() {
       _hasKeys = keys != null;
-      _hasPassword = hasPassword;
-      _loading = false;
-    });
-  }
-
-  Future<void> _unlock() async {
-    final ok = await Storage.verifyPassword(_unlockController.text);
-    if (!ok) {
-      setState(() => _unlockError = 'Wrong password.');
-      return;
-    }
-    final keys = await Storage.readKeys();
-    setState(() {
-      _unlocked = true;
-      _unlockError = '';
+      _unlocked = hasPassword;
       if (keys != null) {
         _groqController.text = keys.groq;
         _tavilyController.text = keys.tavily;
       }
+      _loading = false;
     });
   }
 
@@ -83,7 +65,7 @@ class _AccountScreenState extends State<AccountScreen> {
     _newPasswordController.clear();
     _confirmPasswordController.clear();
     setState(() {
-      _hasPassword = true;
+      
       _unlocked = true;
       _status = '';
       if (keys != null) {
@@ -137,9 +119,7 @@ class _AccountScreenState extends State<AccountScreen> {
           : SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
-                child: _unlocked
-                    ? _buildUnlocked()
-                    : (_hasPassword ? _buildLocked() : _buildBootstrapPassword()),
+                child: _unlocked ? _buildUnlocked() : _buildBootstrapPassword(),
               ),
             ),
     );
@@ -152,8 +132,7 @@ class _AccountScreenState extends State<AccountScreen> {
         Text('Set a password', style: AppTheme.typewriter(fontSize: 13, color: AppColors.ink)),
         const SizedBox(height: 4),
         Text(
-          'This device doesn\'t have one yet — set it now to protect your saved keys '
-          'before viewing or changing them.',
+          'This device doesn\'t have one yet — set it now to encrypt your saved keys.',
           style: AppTheme.serif(fontSize: 12, color: AppColors.faded),
         ),
         const SizedBox(height: 14),
@@ -174,35 +153,6 @@ class _AccountScreenState extends State<AccountScreen> {
         ],
         const SizedBox(height: 12),
         FilledButton(onPressed: _bootstrapPassword, child: const Text('Set password')),
-      ],
-    );
-  }
-
-  Widget _buildLocked() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Your API keys', style: AppTheme.typewriter(fontSize: 13, color: AppColors.ink)),
-        const SizedBox(height: 4),
-        Text(
-          _hasKeys
-              ? 'Saved and in use. Enter your password to view or change them.'
-              : 'Not set yet. Enter your password to add them.',
-          style: AppTheme.serif(fontSize: 12, color: AppColors.faded),
-        ),
-        const SizedBox(height: 14),
-        TextField(
-          controller: _unlockController,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'Password'),
-          onSubmitted: (_) => _unlock(),
-        ),
-        if (_unlockError.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(_unlockError, style: AppTheme.serif(fontSize: 12, color: AppColors.stamp)),
-        ],
-        const SizedBox(height: 12),
-        FilledButton(onPressed: _unlock, child: const Text('Unlock')),
       ],
     );
   }
