@@ -11,10 +11,10 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.6
   http: ^1.2.2
-  file_picker: ^8.1.2
+  file_picker: ^11.0.3
   shared_preferences: ^2.3.2
   url_launcher: ^6.3.1
-  google_fonts: ^6.2.1
+  google_fonts: ^8.1.0
   syncfusion_flutter_pdf: ^27.2.5
   crypto: ^3.0.3
   flutter_secure_storage: ^9.2.2
