@@ -1,89 +1,97 @@
-# ResumeRadar
+<p align="center">
+  <img src="docs/branding/logo.png" width="120" alt="ResumeRadar logo">
+</p>
 
-> Upload your résumé. Radar finds the rest.
+<h1 align="center">ResumeRadar</h1>
+<p align="center"><em>Upload your résumé. Radar finds the rest.</em></p>
 
-### 📱 [**Download the APK**](https://github.com/<your-github-username>/<your-repo-name>/releases/latest/download/ResumeRadar.apk)
+<p align="center">
+  <a href="https://github.com/Karan1114Anand/resume-radar-app/releases/latest"><img src="https://img.shields.io/github/v/release/Karan1114Anand/resume-radar-app?label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84" alt="Android 7.0+">
+  <img src="https://img.shields.io/badge/built%20with-Flutter-02569B" alt="Flutter">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-*(Link goes live once a GitHub Release with `ResumeRadar.apk` attached is published — see [Releases](#releases) below. Replace `<your-github-username>/<your-repo-name>` above with your actual GitHub path first.)*
+<p align="center">
+  <a href="https://github.com/Karan1114Anand/resume-radar-app/releases/latest"><b>Download the APK</b></a>
+</p>
 
-Debug build, unsigned — Android will ask you to allow installs from this
-source the first time. Requires Android 5.0+ (minSdk 21).
+ResumeRadar is an Android app that reads your résumé, finds current openings that fit it, works out who is likely to be hiring for each one, and drafts a short email to that person. It runs entirely on your phone. There is no server: the app talks to [Groq](https://groq.com) for language tasks and [Tavily](https://tavily.com) for web search, using API keys you provide.
 
----
+## Screenshots
 
-## What it is
+These are design mockups drawn from the app's colors and wording, not captures from a device.
 
-A native Android app that parses a résumé (PDF), matches it against live job
-search results, finds a likely hiring contact per role, and drafts a
-first-person outreach email — all on-device, with **no backend server**.
-Ported 1:1 from a FastAPI backend (prompts, schemas, ranking rules) into Dart
-services that call [Groq](https://groq.com) (text) and
-[Tavily](https://tavily.com) (search) directly using your own free API keys.
+<p align="center">
+  <img src="docs/screenshots/signup.png" width="220" alt="Sign up">
+  <img src="docs/screenshots/home.png" width="220" alt="Home">
+  <img src="docs/screenshots/results.png" width="220" alt="Matches">
+</p>
 
 ## Features
 
-- **Résumé parsing** — on-device PDF text extraction (`syncfusion_flutter_pdf`), structured extraction via Groq
-- **Job matching** — Tavily search + Groq ranking, filterable by score/work-mode/location, with an auto-inferred or manually chosen discipline (GenAI, ML, backend, full-stack, ...)
-- **Outreach drafting** — one call finds a hiring contact and writes a tailored, first-person email; regenerate independently
-- **Saved Jobs** — bookmark any match to a dedicated tab, independent of the search that found it
-- **Local profile** — save a parsed résumé plus personal details (name, email, phone, target role) for reuse without re-uploading
-- **Password-gated keys** — your Groq/Tavily keys are required (no shared demo/backend), and hidden in Account behind a local password (salted SHA-256, never stored in plaintext)
+- Reads a PDF résumé on the device and extracts a structured profile.
+- Searches live listings and ranks them against your profile, with filters for score, work mode and location.
+- Picks a discipline (GenAI, ML, backend, full-stack and more) automatically, or lets you choose one.
+- Finds a likely hiring contact and drafts a first-person outreach email you can regenerate.
+- Saves jobs to their own tab, and keeps your profile and contact details for next time.
+
+## Install
+
+1. Open the [latest release](https://github.com/Karan1114Anand/resume-radar-app/releases/latest) on your phone.
+2. Download `ResumeRadar-v1.0.0-arm64-v8a.apk`. Most phones from the last several years use this one. Older 32-bit phones need the `armeabi-v7a` file.
+3. Optional: check the file against the SHA-256 listed in the release notes (`sha256sum <file>` on a computer).
+4. Open the downloaded file. If Android blocks it, allow installs from your browser or file manager when prompted, then try again.
+5. Launch ResumeRadar.
+
+Requires Android 7.0 or newer.
+
+## First run
+
+1. Create a free Groq key at [console.groq.com/keys](https://console.groq.com/keys).
+2. Create a free Tavily key at [app.tavily.com](https://app.tavily.com/home).
+3. Paste both into the sign-up screen and choose a local password.
+4. On Home, pick your résumé PDF and tap Analyze résumé. Check the parsed profile and continue.
+5. Pick cities and a discipline, then run the search. Open a match to see its contact and draft email.
+
+Both keys are required because there is no backend to fall back on. Free tiers have rate limits, so a busy search can ask you to wait a few minutes.
+
+## Build from source
+
+You need the [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.4 or newer) and the Android SDK.
+
+```bash
+git clone https://github.com/Karan1114Anand/resume-radar-app.git
+cd resume-radar-app
+flutter pub get
+flutter run                      # debug on a connected device
+flutter build apk --release      # needs signing, see below
+```
+
+Without `android/key.properties` the release build falls back to the debug key, which is fine for local testing. To sign your own build, create a keystore and add `android/key.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. The file is gitignored.
 
 ## Architecture
 
-No server anywhere in the request path:
-
 ```
 lib/
+  main.dart               app shell, bottom navigation
+  api_client.dart         what the screens call; loads saved keys
+  storage.dart            secure key storage, password hash, profile, saved jobs
+  models.dart             résumé profile, job, contact, email models
+  theme.dart              palette and text styles
   services/
-    groq_client.dart        Groq chat-completions, structured JSON-schema output
-    tavily_client.dart      Tavily search, parallel fan-out + de-dupe
-    pdf_extractor.dart      On-device PDF text extraction + validation
-    job_profiles_data.dart  Discipline list + auto-inference from résumé
-    resume_engine.dart      The actual routes: parse / match / draft outreach / regenerate email
-  api_client.dart           Thin wrapper the UI calls; resolves the user's saved keys
-  storage.dart               All local persistence (keys, password, profile, saved jobs)
+    resume_engine.dart    parse, match, draft outreach, regenerate email
+    groq_client.dart      Groq chat completions with JSON-schema output
+    tavily_client.dart    Tavily search, parallel queries, de-duplication
+    pdf_extractor.dart    PDF text extraction and validation
+    job_profiles_data.dart discipline list and inference
+  screens/ widgets/       UI
 ```
 
-## Getting started (development)
+## Privacy and security
 
-Requires the [Flutter SDK](https://docs.flutter.dev/get-started/install) and
-an Android SDK (`ANDROID_HOME` set).
+Keys are kept in Android Keystore-backed storage, and your résumé, profile and saved jobs stay on the device. The only network calls go to Groq and Tavily, over HTTPS. Résumé text is included in the requests you trigger, so it is subject to those services' policies. See [SECURITY.md](SECURITY.md) for details and limits.
 
-```bash
-flutter pub get
-flutter build apk --debug      # or --release for a signed, optimized build
-```
+## License
 
-The built APK lands at `build/app/outputs/flutter-apk/app-debug.apk`.
-
-To install directly on a USB-connected device:
-
-```bash
-adb install -r build/app/outputs/flutter-apk/app-debug.apk
-```
-
-## Signing up
-
-On first launch, ResumeRadar asks for:
-
-1. A **Groq API key** — free at [console.groq.com/keys](https://console.groq.com/keys)
-2. A **Tavily API key** — free at [app.tavily.com/home](https://app.tavily.com/home)
-3. A **local password** — protects viewing your saved keys later in Account; never sent anywhere, stored only as a salted hash
-
-Both API keys are required — there's no backend to fall back to, so requests
-go straight from your device to Groq/Tavily.
-
-## Releases
-
-To publish a downloadable APK:
-
-1. `flutter build apk --release` (a release build is signed and much smaller than the debug build used during development)
-2. Go to **Releases → Draft a new release** on GitHub, tag it (e.g. `v1.0.0`), and attach the built `.apk` file
-3. Publish — the link at the top of this README (once you've filled in your username/repo) will then resolve to that file
-
-## Privacy
-
-Everything — API keys, saved résumé, personal details, saved jobs — stays in
-this app's local storage on your device. The only network calls this app
-makes are directly to Groq and Tavily using your own keys.
+MIT. See [LICENSE](LICENSE).
