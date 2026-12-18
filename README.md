@@ -20,12 +20,15 @@ ResumeRadar is an Android app that reads your résumé, finds current openings t
 
 ## Screenshots
 
-These are design mockups drawn from the app's colors and wording, not captures from a device.
+These images are rendered from the app's own screens with sample data (a made-up résumé, jobs and keys). They are not captured on a device. `test/screenshots_test.dart` regenerates them.
 
 <p align="center">
   <img src="docs/screenshots/signup.png" width="220" alt="Sign up">
   <img src="docs/screenshots/home.png" width="220" alt="Home">
   <img src="docs/screenshots/results.png" width="220" alt="Matches">
+  <img src="docs/screenshots/saved.png" width="220" alt="Saved jobs">
+  <img src="docs/screenshots/profile.png" width="220" alt="Profile">
+  <img src="docs/screenshots/account.png" width="220" alt="Account">
 </p>
 
 ## Features
@@ -39,18 +42,20 @@ These are design mockups drawn from the app's colors and wording, not captures f
 ## Install
 
 1. Open the [latest release](https://github.com/Karan1114Anand/resume-radar-app/releases/latest) on your phone.
-2. Download `ResumeRadar-v1.0.0-arm64-v8a.apk`. Most phones from the last several years use this one. Older 32-bit phones need the `armeabi-v7a` file.
+2. Download `ResumeRadar-v1.0.1-arm64-v8a.apk`. Most phones from the last several years use this one. Older 32-bit phones need the `armeabi-v7a` file.
 3. Optional: check the file against the SHA-256 listed in the release notes (`sha256sum <file>` on a computer).
 4. Open the downloaded file. If Android blocks it, allow installs from your browser or file manager when prompted, then try again.
 5. Launch ResumeRadar.
 
 Requires Android 7.0 or newer.
 
+Upgrading from the v1.0.0 release: install over it and unlock with your password once. Your keys are encrypted on that first unlock. If you ran the September debug build, uninstall it first, because that build was signed with a different key.
+
 ## First run
 
 1. Create a free Groq key at [console.groq.com/keys](https://console.groq.com/keys).
 2. Create a free Tavily key at [app.tavily.com](https://app.tavily.com/home).
-3. Paste both into the sign-up screen and choose a local password.
+3. Paste both into the sign-up screen and choose a local password. It encrypts your keys, and the app asks for it each time you open it. There is no recovery if you forget it.
 4. On Home, pick your résumé PDF and tap Analyze résumé. Check the parsed profile and continue.
 5. Pick cities and a discipline, then run the search. Open a match to see its contact and draft email.
 
@@ -58,7 +63,7 @@ Both keys are required because there is no backend to fall back on. Free tiers h
 
 ## Build from source
 
-You need the [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.4 or newer) and the Android SDK.
+You need the [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.35 or newer) and the Android SDK.
 
 ```bash
 git clone https://github.com/Karan1114Anand/resume-radar-app.git
@@ -90,7 +95,7 @@ lib/
 
 ## Privacy and security
 
-Keys are encrypted under your password (AES-256-GCM, key derived with PBKDF2) before going into Android Keystore-backed storage, and you unlock once per app launch. A rooted phone can still read them from memory while the app is unlocked. Also, your résumé, profile and saved jobs stay on the device. The only network calls go to Groq and Tavily, over HTTPS. Résumé text is included in the requests you trigger, so it is subject to those services' policies. See [SECURITY.md](SECURITY.md) for details and limits.
+Keys are encrypted under your password (AES-256-GCM, key derived with PBKDF2) before going into Android Keystore-backed storage, and you unlock once per app launch. A rooted phone can still read them from memory while the app is unlocked. Your résumé, profile and saved jobs stay on the device. The only network calls go to Groq and Tavily, over HTTPS. Résumé text is included in the requests you trigger, so it is subject to those services' policies. See [SECURITY.md](SECURITY.md) for details and limits.
 
 ## License
 
