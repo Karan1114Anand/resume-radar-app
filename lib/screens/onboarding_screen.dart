@@ -135,8 +135,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Text('Local password', style: AppTheme.typewriter(fontSize: 12, color: AppColors.ink)),
               const SizedBox(height: 2),
               Text(
-                'Only used on this device, to reveal your saved keys in Account before '
-                'editing them.',
+                'Only used on this device. It encrypts your saved keys, and you enter it '
+                'once each time you open the app.',
                 style: AppTheme.serif(fontSize: 12, color: AppColors.faded),
               ),
               const SizedBox(height: 10),

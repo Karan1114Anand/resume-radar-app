@@ -95,7 +95,7 @@ class _SavedJobsScreenState extends State<SavedJobsScreen> {
           child: ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: jobs.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, i) => JobCard(
               job: jobs[i],
               profile: _profile,

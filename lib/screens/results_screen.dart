@@ -10,12 +10,16 @@ class ResultsScreen extends StatefulWidget {
   final String jobType;
   final String jobProfile;
 
+  /// Lets tests supply a fake client; the app always uses the default.
+  final ApiClient? api;
+
   const ResultsScreen({
     super.key,
     required this.profile,
     required this.locations,
     required this.jobType,
     required this.jobProfile,
+    this.api,
   });
 
   @override
@@ -23,7 +27,7 @@ class ResultsScreen extends StatefulWidget {
 }
 
 class _ResultsScreenState extends State<ResultsScreen> {
-  final _api = ApiClient();
+  late final ApiClient _api = widget.api ?? ApiClient();
   bool _loading = true;
   bool _notFound = false;
   String _error = '';
@@ -161,7 +165,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: filtered.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, i) => JobCard(job: filtered[i], profile: widget.profile),
                 ),
         ),
