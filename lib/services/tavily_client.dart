@@ -2,8 +2,6 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-/// Direct port of `backend/services/search.py`. Runs Tavily searches straight
-/// from the device using the user's own key — no server in between.
 class SearchResult {
   final String title;
   final String url;

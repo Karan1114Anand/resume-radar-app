@@ -12,9 +12,8 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Same public surface the screens already call — but backed entirely by
-/// [ResumeEngine], which talks to Groq + Tavily directly from the device
-/// using this user's own saved keys. No backend server, no shared/demo keys.
+/// What the screens call. Each method loads the saved keys and hands off to
+/// [ResumeEngine], which talks to Groq and Tavily directly.
 class ApiClient {
   final _engine = ResumeEngine();
 

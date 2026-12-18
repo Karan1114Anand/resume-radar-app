@@ -123,7 +123,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.folder_off_outlined, size: 28, color: AppColors.faded),
+          const Icon(Icons.folder_off_outlined, size: 28, color: AppColors.faded),
           const SizedBox(height: 10),
           Text('No résumé saved yet', style: AppTheme.typewriter(fontSize: 13, color: AppColors.ink)),
           const SizedBox(height: 6),

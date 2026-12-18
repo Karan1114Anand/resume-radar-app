@@ -17,6 +17,7 @@ dependencies:
   google_fonts: ^6.2.1
   syncfusion_flutter_pdf: ^27.2.5
   crypto: ^3.0.3
+  flutter_secure_storage: ^9.2.2
 
 dev_dependencies:
   flutter_test:
@@ -34,4 +35,4 @@ flutter_launcher_icons:
   image_path: "assets/icon/app_icon.png"
   min_sdk_android: 21
   adaptive_icon_background: "#123F63"
-  adaptive_icon_foreground: "assets/icon/app_icon.png"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"

@@ -2,9 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-/// Direct port of `backend/services/llm.py`'s Groq plumbing. Text-in,
-/// structured-JSON-out, called straight from the device with the user's own
-/// key — no server round trip.
+/// Groq chat-completions client. Sends text, gets schema-constrained JSON
+/// back, using the user's own key.
 class GroqException implements Exception {
   final String message;
   GroqException(this.message);

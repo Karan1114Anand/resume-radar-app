@@ -2,23 +2,21 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
 
-/// A visitor's own Groq + Tavily keys. ResumeRadar has no backend of its
-/// own — every request goes straight from this device to Groq/Tavily with
-/// these, so both are required.
+/// The user's own Groq and Tavily keys. Requests go straight from the device
+/// to both services, so both are required.
 class ApiKeys {
   final String groq;
   final String tavily;
   const ApiKeys({required this.groq, required this.tavily});
 }
 
-/// Contact/preference details kept alongside the saved résumé, shown in the
-/// Profile tab. Local-only, never sent anywhere except as part of ordinary
-/// outreach-email requests (name/email/phone already exist in the parsed
-/// résumé profile too — this is the user's own editable copy).
+/// Contact details kept next to the saved résumé and shown in the Profile
+/// tab. They stay on the device and only leave it inside outreach requests.
 class PersonalInfo {
   final String name;
   final String email;
@@ -44,24 +42,36 @@ class Storage {
   static const _passwordHashKey = 'resumeradar:password_hash';
   static const _passwordSaltKey = 'resumeradar:password_salt';
 
-  // --- API keys (this device's own — required, no fallback) ------------
+  static const _secure = FlutterSecureStorage();
+
+  // API keys live in the Android keystore-backed secure storage. Older builds
+  // kept them in SharedPreferences, so move them over on first read.
 
   static Future<ApiKeys?> readKeys() async {
-    final prefs = await SharedPreferences.getInstance();
-    final groq = prefs.getString(_groqKey)?.trim() ?? '';
-    final tavily = prefs.getString(_tavilyKey)?.trim() ?? '';
+    await _migrateLegacyKeys();
+    final groq = (await _secure.read(key: _groqKey))?.trim() ?? '';
+    final tavily = (await _secure.read(key: _tavilyKey))?.trim() ?? '';
     if (groq.isEmpty || tavily.isEmpty) return null;
     return ApiKeys(groq: groq, tavily: tavily);
   }
 
   static Future<void> writeKeys(String groq, String tavily) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_groqKey, groq.trim());
-    await prefs.setString(_tavilyKey, tavily.trim());
+    await _secure.write(key: _groqKey, value: groq.trim());
+    await _secure.write(key: _tavilyKey, value: tavily.trim());
   }
 
   static Future<void> clearKeys() async {
+    await _secure.delete(key: _groqKey);
+    await _secure.delete(key: _tavilyKey);
+  }
+
+  static Future<void> _migrateLegacyKeys() async {
     final prefs = await SharedPreferences.getInstance();
+    final groq = prefs.getString(_groqKey);
+    final tavily = prefs.getString(_tavilyKey);
+    if (groq == null && tavily == null) return;
+    if (groq != null) await _secure.write(key: _groqKey, value: groq);
+    if (tavily != null) await _secure.write(key: _tavilyKey, value: tavily);
     await prefs.remove(_groqKey);
     await prefs.remove(_tavilyKey);
   }
@@ -76,23 +86,43 @@ class Storage {
     await prefs.setBool(_onboardedKey, true);
   }
 
-  // --- Local password (gates *viewing* the saved keys, not using them) -
-  //
-  // Set once at sign-up. We never store the password itself — only a salted
-  // SHA-256 hash — so unlocking is a real comparison, not just an obscured
-  // secret sitting in prefs. This does not protect the keys from someone
-  // with a decompiler (nothing client-side can); it stops a casual glance
-  // at Account by someone else with the phone unlocked.
+  // Local password. It only gates viewing the saved keys in Account. Only a
+  // salted PBKDF2-HMAC-SHA256 hash is stored. Hashes written by older builds
+  // (a single salted SHA-256) still verify and are upgraded on the next
+  // successful unlock.
 
-  static String _hashPassword(String password, String salt) {
+  static const _pbkdf2Rounds = 100000;
+  static const _passwordKdfKey = 'resumeradar:password_kdf';
+
+  static List<int> _pbkdf2(String password, String salt, int rounds) {
+    final hmac = Hmac(sha256, utf8.encode(password));
+    final saltBytes = utf8.encode(salt);
+    var u = hmac.convert([...saltBytes, 0, 0, 0, 1]).bytes;
+    final out = List<int>.from(u);
+    for (var i = 1; i < rounds; i++) {
+      u = hmac.convert(u).bytes;
+      for (var j = 0; j < out.length; j++) {
+        out[j] ^= u[j];
+      }
+    }
+    return out;
+  }
+
+  static String _legacyHash(String password, String salt) {
     return sha256.convert(utf8.encode('$salt:$password')).toString();
+  }
+
+  static String _hash(String password, String salt) {
+    return _pbkdf2(password, salt, _pbkdf2Rounds).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
   }
 
   static Future<void> setPassword(String password) async {
     final prefs = await SharedPreferences.getInstance();
-    final salt = List.generate(16, (_) => Random.secure().nextInt(256)).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    final rng = Random.secure();
+    final salt = List.generate(16, (_) => rng.nextInt(256)).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
     await prefs.setString(_passwordSaltKey, salt);
-    await prefs.setString(_passwordHashKey, _hashPassword(password, salt));
+    await prefs.setString(_passwordHashKey, _hash(password, salt));
+    await prefs.setString(_passwordKdfKey, 'pbkdf2');
   }
 
   static Future<bool> hasPassword() async {
@@ -105,7 +135,12 @@ class Storage {
     final salt = prefs.getString(_passwordSaltKey);
     final hash = prefs.getString(_passwordHashKey);
     if (salt == null || hash == null) return false;
-    return _hashPassword(password, salt) == hash;
+    if (prefs.getString(_passwordKdfKey) == 'pbkdf2') {
+      return _hash(password, salt) == hash;
+    }
+    if (_legacyHash(password, salt) != hash) return false;
+    await setPassword(password);
+    return true;
   }
 
   // --- Personal info (Profile tab) --------------------------------------

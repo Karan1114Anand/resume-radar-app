@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// The "radar target" mark from the web app's `app/icon.svg`, redrawn as a
-/// widget so it scales crisply anywhere in the UI (nav bar, splash, empty
-/// states) without shipping a raster asset.
+/// The radar mark (see docs/branding/logo.svg), painted in code so it stays
+/// sharp at any size.
 class RadarLogo extends StatelessWidget {
   final double size;
   const RadarLogo({super.key, this.size = 32});

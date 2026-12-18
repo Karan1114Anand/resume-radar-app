@@ -14,10 +14,8 @@ class EngineException implements Exception {
   String toString() => message;
 }
 
-/// On-device replacement for the FastAPI backend. Every route in
-/// `backend/routes/*.py` + `backend/services/llm.py` + `backend/services/search.py`
-/// is ported here 1:1, called directly against Groq + Tavily with the user's own
-/// keys — no server, no network dependency beyond those two providers.
+/// Parses résumés, matches jobs and drafts outreach, all on-device. The only
+/// network calls are to Groq and Tavily with the user's own keys.
 class ResumeEngine {
   final _groq = GroqClient();
   final _tavily = TavilyClient();
@@ -291,7 +289,7 @@ class ResumeEngine {
   Future<OutreachDraft> draftOutreach(String groqKey, String tavilyKey, ResumeProfile profile, Job job) async {
     final results = await _tavily.searchMany(tavilyKey, _contactQueries(job.company, job.title), perQuery: 8);
 
-    final system = 'You help a job seeker reach out about a role. Do TWO things, return both.\n'
+    const system = 'You help a job seeker reach out about a role. Do TWO things, return both.\n'
         '1) contact: from the web-search results, extract ONE real hiring contact '
         'at the company (recruiter / talent-acquisition preferred, then hiring '
         'manager / team lead). NEVER invent a name, email, or LinkedIn URL — every '
@@ -363,7 +361,7 @@ class ResumeEngine {
   }
 
   // ------------------------------------------------------------------ //
-  // Email post-processing — port of llm.py's signature/subject scrubbing.
+  // Email post-processing: strips signatures and names from subjects.
   // The model never writes the seeker's name (small models mangle unusual
   // names); we always strip whatever it wrote and re-append it ourselves.
   // ------------------------------------------------------------------ //
@@ -455,8 +453,7 @@ class ResumeEngine {
   }
 }
 
-/// Minimal stand-in for Python's `json.dumps(x, indent=2)` — the exact
-/// formatting doesn't matter to the model, just that it's readable JSON.
+/// Compact, readable JSON for prompts. Exact formatting doesn't matter to the model.
 class _CompactJsonEncoder {
   const _CompactJsonEncoder();
   String convert(Object? value) => _encode(value, 0);

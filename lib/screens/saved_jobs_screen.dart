@@ -56,7 +56,7 @@ class _SavedJobsScreenState extends State<SavedJobsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.bookmark_border, size: 40, color: AppColors.faded),
+            const Icon(Icons.bookmark_border, size: 40, color: AppColors.faded),
             const SizedBox(height: 14),
             Text('No jobs saved yet', style: AppTheme.typewriter(fontSize: 14, color: AppColors.ink)),
             const SizedBox(height: 8),

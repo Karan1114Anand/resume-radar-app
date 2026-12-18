@@ -200,7 +200,7 @@ class _FilterBar extends StatelessWidget {
           children: [
             Expanded(
               child: DropdownButtonFormField<int>(
-                value: minScore,
+                initialValue: minScore,
                 isDense: true,
                 decoration: const InputDecoration(labelText: 'Min score', isDense: true, border: OutlineInputBorder()),
                 items: [0, 50, 70, 85].map((v) => DropdownMenuItem(value: v, child: Text('$v+'))).toList(),
@@ -210,7 +210,7 @@ class _FilterBar extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: DropdownButtonFormField<String>(
-                value: workMode,
+                initialValue: workMode,
                 isDense: true,
                 decoration: const InputDecoration(labelText: 'Work mode', isDense: true, border: OutlineInputBorder()),
                 items: const [
@@ -226,7 +226,7 @@ class _FilterBar extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: location,
+          initialValue: location,
           isDense: true,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Location', isDense: true, border: OutlineInputBorder()),

@@ -83,8 +83,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: const [
+        title: const Row(
+          children: [
             RadarLogo(size: 22),
             SizedBox(width: 8),
             Text('ResumeRadar'),
@@ -150,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Column(
               children: [
-                Icon(Icons.upload_file, size: 34, color: AppColors.corp),
+                const Icon(Icons.upload_file, size: 34, color: AppColors.corp),
                 const SizedBox(height: 10),
                 Text(
                   _file?.name ?? 'Tap to choose a PDF résumé',
@@ -176,19 +176,19 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const SizedBox(height: 28),
-        Row(
+        const Row(
           children: [
             Expanded(child: _HowItWorks(icon: Icons.desktop_windows, n: 1, title: 'Reception', body: 'Files your skills, experience, and education from the PDF.')),
           ],
         ),
         const SizedBox(height: 10),
-        Row(
+        const Row(
           children: [
             Expanded(child: _HowItWorks(icon: Icons.call, n: 2, title: 'Sales', body: 'Live search finds real openings and scores each one.')),
           ],
         ),
         const SizedBox(height: 10),
-        Row(
+        const Row(
           children: [
             Expanded(child: _HowItWorks(icon: Icons.coffee, n: 3, title: 'The Corner Office', body: 'A tailored outreach email plus a hiring contact, drafted for you.')),
           ],
@@ -268,7 +268,7 @@ class _Stepper extends StatelessWidget {
                         ? AppColors.corp
                         : AppColors.parchment,
                 child: done
-                    ? Icon(Icons.check, size: 14, color: AppColors.sage)
+                    ? const Icon(Icons.check, size: 14, color: AppColors.sage)
                     : Text('${idx + 1}',
                         style: AppTheme.typewriter(fontSize: 11, color: isActive ? AppColors.cream : AppColors.faded)),
               ),
@@ -345,7 +345,7 @@ class _ErrorNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.error_outline, color: AppColors.stamp, size: 18),
+          const Icon(Icons.error_outline, color: AppColors.stamp, size: 18),
           const SizedBox(width: 8),
           Expanded(child: Text(message, style: AppTheme.serif(fontSize: 13, color: AppColors.ink))),
         ],

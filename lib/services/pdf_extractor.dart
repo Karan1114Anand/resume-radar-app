@@ -2,8 +2,6 @@ import 'dart:typed_data';
 
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
-/// Direct port of the extraction/validation logic in `backend/routes/parse.py`,
-/// running on-device via `syncfusion_flutter_pdf` instead of pypdf.
 class PdfValidationException implements Exception {
   final String message;
   PdfValidationException(this.message);

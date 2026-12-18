@@ -1,4 +1,4 @@
-/// Direct port of `backend/profiles.py`. Discipline titles used to build
+/// Discipline titles used to build
 /// search queries, and keywords used only to infer a discipline from a résumé
 /// when the user picked "Auto".
 class JobProfileDef {

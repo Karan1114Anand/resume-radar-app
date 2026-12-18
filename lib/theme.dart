@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Vintage-paper office palette, ported 1:1 from the web app's
-/// `tailwind.config.ts` so both clients read as the same product.
+/// Paper-and-typewriter palette shared with the web version.
 class AppColors {
   static const cream = Color(0xFFF5EEDB); // copy paper
   static const parchment = Color(0xFFEFE3C6); // aged memo
