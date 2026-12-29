@@ -89,7 +89,7 @@ final _jobs = [
 class _FakeApi extends ApiClient {
   @override
   Future<List<Job>> matchJobs(ResumeProfile profile, List<String> locations, String jobType,
-      {String jobProfile = 'Auto'}) async {
+      {List<String> fields = const [], String postedWithin = 'month'}) async {
     return _jobs;
   }
 }
@@ -216,7 +216,6 @@ void main() {
         profile: _profile,
         locations: const ['Remote', 'Austin'],
         jobType: 'Full-time',
-        jobProfile: 'Auto',
         api: _FakeApi(),
       ),
     ));

@@ -1,3 +1,5 @@
+import 'services/job_profiles_data.dart';
+
 class ResumeProfile {
   final String fullName;
   final String email;
@@ -200,19 +202,10 @@ class OutreachDraft {
   Map<String, dynamic> toJson() => {'contact': contact.toJson(), 'email': email.toJson()};
 }
 
-/// Selectable job disciplines. Mirrors backend/profiles.py.
-const jobProfiles = <String, String>{
-  'Auto': 'Auto-detect',
-  'genai': 'GenAI / LLM',
-  'ml': 'Machine Learning',
-  'data-science': 'Data Science',
-  'data-engineering': 'Data Engineering',
-  'mlops': 'MLOps / Platform',
-  'cv': 'Computer Vision',
-  'nlp': 'NLP',
-  'backend': 'Backend / API',
-  'fullstack': 'Full-Stack',
-  'research': 'AI Research',
+/// Field-of-work choices: id -> label, straight from the search definitions.
+final jobProfiles = <String, String>{
+  auto: 'Auto-detect',
+  for (final p in jobProfileDefs) p.id: p.label,
 };
 
 const quickCities = [
@@ -222,8 +215,103 @@ const quickCities = [
   'Delhi NCR',
   'Hyderabad',
   'Pune',
+  'Chennai',
+  'Kolkata',
+  'Ahmedabad',
+  'Gurgaon',
+  'Noida',
   'London',
   'New York',
+  'San Francisco',
+  'Seattle',
+  'Toronto',
+  'Berlin',
+  'Amsterdam',
+  'Dublin',
+  'Singapore',
+  'Dubai',
+  'Sydney',
+  'Tokyo',
+];
+
+/// Offered as you type in the city box; anything else can be typed too.
+const citySuggestions = [
+  ...quickCities,
+  'India',
+  'Jaipur',
+  'Chandigarh',
+  'Indore',
+  'Kochi',
+  'Coimbatore',
+  'Thiruvananthapuram',
+  'Lucknow',
+  'Nagpur',
+  'Bhubaneswar',
+  'Visakhapatnam',
+  'Mysore',
+  'Vadodara',
+  'Surat',
+  'Goa',
+  'Mangalore',
+  'Bhopal',
+  'Patna',
+  'United States',
+  'Austin',
+  'Boston',
+  'Chicago',
+  'Los Angeles',
+  'San Jose',
+  'San Diego',
+  'Denver',
+  'Atlanta',
+  'Dallas',
+  'Washington DC',
+  'Vancouver',
+  'Montreal',
+  'United Kingdom',
+  'Manchester',
+  'Edinburgh',
+  'Cambridge',
+  'Europe',
+  'Paris',
+  'Munich',
+  'Hamburg',
+  'Zurich',
+  'Stockholm',
+  'Copenhagen',
+  'Oslo',
+  'Helsinki',
+  'Madrid',
+  'Barcelona',
+  'Lisbon',
+  'Milan',
+  'Vienna',
+  'Warsaw',
+  'Prague',
+  'Abu Dhabi',
+  'Riyadh',
+  'Doha',
+  'Tel Aviv',
+  'Hong Kong',
+  'Shanghai',
+  'Seoul',
+  'Kuala Lumpur',
+  'Jakarta',
+  'Bangkok',
+  'Manila',
+  'Ho Chi Minh City',
+  'Melbourne',
+  'Auckland',
+  'Sao Paulo',
+  'Mexico City',
+  'Buenos Aires',
+  'Cape Town',
+  'Nairobi',
+  'Lagos',
+  'Cairo',
 ];
 
 const jobTypes = ['Internship', 'Full-time', 'Both'];
+
+/// How recent listings must be: search time range -> label.
+const postedWindows = {'week': 'Past week', 'month': 'Past month', 'year': 'Past year'};

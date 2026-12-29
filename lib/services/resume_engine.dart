@@ -116,16 +116,13 @@ class ResumeEngine {
             'title': {'type': 'string'},
             'company': {'type': 'string'},
             'location': {'type': 'string'},
-            'work_mode': {
-              'type': 'string',
-              'enum': ['remote', 'hybrid', 'on-site', '']
-            },
+            // No enum: one 'Onsite' would get the whole answer rejected.
+            'work_mode': {'type': 'string'},
             'match_score': {'type': 'integer'},
             'match_reason': {'type': 'string'},
-            'posted_date': {'type': 'string'},
             'url': {'type': 'string'},
           },
-          'required': ['title', 'company', 'location', 'work_mode', 'match_score', 'match_reason', 'posted_date', 'url'],
+          'required': ['title', 'company', 'location', 'work_mode', 'match_score', 'match_reason', 'url'],
           'additionalProperties': false,
         },
       },
@@ -134,7 +131,7 @@ class ResumeEngine {
     'additionalProperties': false,
   };
 
-  List<String> _jobQueries(ResumeProfile profile, List<String> locations, String jobType, JobProfileDef? chosen) {
+  List<String> _jobQueries(ResumeProfile profile, List<String> locations, String jobType, List<JobProfileDef> chosen) {
     final topSkills = profile.skills.take(5).join(', ');
     final typeHint = {
           'Internship': 'internship',
@@ -143,26 +140,43 @@ class ResumeEngine {
         }[jobType] ??
         'job';
     final locs = locations.isNotEmpty ? locations : ['Remote'];
+    final cities = locs.take(4).toList();
 
-    final queries = <String>[];
-    if (chosen != null) {
-      for (final title in chosen.titles.take(2)) {
-        for (final loc in locs.take(2)) {
-          queries.add('$title $typeHint $loc hiring apply');
-        }
-      }
-      queries.add('${chosen.titles.first} $typeHint ${locs.first} '
-          '(site:boards.greenhouse.io OR site:jobs.lever.co OR site:linkedin.com/jobs/view OR site:wellfound.com)');
+    // The title phrases to search, one list per chosen field.
+    final List<List<String>> fields;
+    final String boardTerm;
+    if (chosen.isNotEmpty) {
+      fields = [for (final f in chosen) f.titles.take(2).toList()];
+      boardTerm = chosen.first.titles.first;
     } else {
       final role = profile.experience.map((e) => e.role).firstWhere((r) => r.isNotEmpty, orElse: () => topSkills.isNotEmpty ? topSkills : 'software');
-      final primarySkill = topSkills.isNotEmpty ? topSkills.split(', ').first : role;
-      for (final loc in locs.take(3)) {
-        queries.add('$role $typeHint $loc hiring apply');
-      }
-      queries.add('$primarySkill $typeHint ${locs.first} '
-          '(site:boards.greenhouse.io OR site:jobs.lever.co OR site:linkedin.com/jobs/view OR site:wellfound.com)');
+      fields = [
+        [role]
+      ];
+      boardTerm = topSkills.isNotEmpty ? topSkills.split(', ').first : role;
     }
-    return queries.take(5).toList();
+
+    // Every query costs one of the user's Tavily credits, so five at most:
+    // four that cover each field and each city, then the job boards.
+    final pairs = fields.length > cities.length ? fields.length : cities.length;
+    final queries = <String>{
+      for (var t = 0; t < 2; t++)
+        for (var i = 0; i < pairs; i++)
+          if (t < fields[i % fields.length].length)
+            '${fields[i % fields.length][t]} $typeHint ${cities[i % cities.length]} hiring apply',
+    }.take(4).toList();
+    queries.add('$boardTerm $typeHint ${locs.first} '
+        '(site:boards.greenhouse.io OR site:jobs.lever.co OR site:linkedin.com/jobs/view OR site:wellfound.com)');
+    return queries;
+  }
+
+  /// 'remote', 'hybrid', 'on-site' or '', however the model spelled it.
+  String _workMode(Object? raw) {
+    final text = '${raw ?? ''}'.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+    if (text.contains('hybrid')) return 'hybrid';
+    if (text.contains('remote')) return 'remote';
+    if (text.contains('onsite') || text.contains('office')) return 'on-site';
+    return '';
   }
 
   Future<List<Job>> matchJobs(
@@ -171,19 +185,28 @@ class ResumeEngine {
     ResumeProfile profile,
     List<String> locations,
     String jobType, {
-    String jobProfile = 'Auto',
+    List<String> fields = const [],
+    String postedWithin = 'month',
   }) async {
-    final chosen = getJobProfile(jobProfile) ??
-        inferJobProfile(profile.skills, profile.experience.map((e) => e.role).where((r) => r.isNotEmpty).toList());
-
-    final results = await _tavily.searchMany(tavilyKey, _jobQueries(profile, locations, jobType, chosen), perQuery: 8);
-    if (results.isEmpty) {
-      throw EngineException('No job listings turned up for that search. Try broadening your locations or job type.', statusCode: 404);
+    var chosen = [for (final f in fields) ?getJobProfile(f)];
+    if (chosen.isEmpty) {
+      chosen = [?inferJobProfile(profile.skills, profile.experience.map((e) => e.role).where((r) => r.isNotEmpty).toList())];
     }
+    final labels = chosen.map((f) => f.label).join(', ');
 
-    final focus = chosen != null
-        ? '\nThe candidate is specifically looking for ${chosen.label} roles. Rank '
-            'listings in that discipline highest, and drop listings from unrelated '
+    final results = await _tavily.searchMany(tavilyKey, _jobQueries(profile, locations, jobType, chosen),
+        perQuery: 8, timeRange: postedWithin);
+    if (results.isEmpty) {
+      throw EngineException('No job listings turned up for that search. Try a wider date window or more locations.', statusCode: 404);
+    }
+    // Newest first: only the first few fit in the prompt.
+    final epoch = DateTime.utc(1970);
+    results.sort((a, b) => (b.published ?? epoch).compareTo(a.published ?? epoch));
+    final byUrl = {for (final r in results) r.url: r};
+
+    final focus = chosen.isNotEmpty
+        ? '\nThe candidate is specifically looking for roles in: $labels. Rank '
+            'listings in those disciplines highest, and drop listings from unrelated '
             'disciplines even if the candidate\'s general skills would fit them.\n'
         : '';
     final system = 'You are a job-matching engine. You are given real web-search results for '
@@ -202,7 +225,7 @@ class ResumeEngine {
     final user = 'Candidate profile (JSON):\n${_jsonPretty(profile.toJson())}\n\n'
         'Preferred locations: ${locations.isEmpty ? 'Any' : locations.join(', ')}\n'
         'Job type: $jobType\n'
-        '${chosen != null ? 'Target discipline: ${chosen.label}\n' : ''}'
+        '${chosen.isNotEmpty ? 'Target disciplines: $labels\n' : ''}'
         '\nSearch results:\n${_tavily.asContext(results)}';
 
     Map<String, dynamic> data;
@@ -214,6 +237,8 @@ class ResumeEngine {
         name: 'job_matches',
         schema: _jobsSchema,
         maxTokens: 3500,
+        // Hidden reasoning counts against the cap and can cut the list off.
+        reasoningEffort: 'low',
       );
     } on GroqException catch (e) {
       throw EngineException(e.message);
@@ -225,7 +250,15 @@ class ResumeEngine {
     final jobs = <Job>[];
     for (final item in rawJobs) {
       try {
-        jobs.add(Job.fromJson(item as Map<String, dynamic>));
+        final map = item as Map<String, dynamic>;
+        // A link the search never returned can't be dated (or trusted).
+        final source = byUrl[map['url']];
+        if (source == null) continue;
+        jobs.add(Job.fromJson({
+          ...map,
+          'work_mode': _workMode(map['work_mode']),
+          'posted_date': formatPublished(source.published),
+        }));
       } catch (_) {
         continue;
       }

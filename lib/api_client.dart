@@ -38,11 +38,13 @@ class ApiClient {
     ResumeProfile profile,
     List<String> locations,
     String jobType, {
-    String jobProfile = 'Auto',
+    List<String> fields = const [],
+    String postedWithin = 'month',
   }) async {
     final keys = await _requireKeys();
     try {
-      return await _engine.matchJobs(keys.groq, keys.tavily, profile, locations, jobType, jobProfile: jobProfile);
+      return await _engine.matchJobs(keys.groq, keys.tavily, profile, locations, jobType,
+          fields: fields, postedWithin: postedWithin);
     } on EngineException catch (e) {
       throw ApiException(e.message, statusCode: e.statusCode);
     }

@@ -162,7 +162,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   onPressed: _saving ? null : _save,
                   child: _saving
                       ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Text('Save and continue'),
+                      : const Text('Sign up'),
                 ),
               ),
             ],

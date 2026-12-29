@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/Karan1114Anand/resume-radar-app/releases/latest"><img src="https://img.shields.io/github/v/release/Karan1114Anand/resume-radar-app?label=release" alt="Latest release"></a>
+  <a href="https://github.com/Karan1114Anand/resume-radar-app/releases"><img src="https://img.shields.io/github/downloads/Karan1114Anand/resume-radar-app/total" alt="Total downloads"></a>
   <img src="https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84" alt="Android 7.0+">
   <img src="https://img.shields.io/badge/built%20with-Flutter-02569B" alt="Flutter">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
@@ -34,15 +35,16 @@ These images are rendered from the app's own screens with sample data (a made-up
 ## Features
 
 - Reads a PDF résumé on the device and extracts a structured profile.
+- Shows only listings dated within the past week, month (default) or year.
 - Searches live listings and ranks them against your profile, with filters for score, work mode and location.
-- Picks a discipline (GenAI, ML, backend, full-stack and more) automatically, or lets you choose one.
+- Picks a discipline (GenAI, ML, backend, full-stack and more) automatically, or lets you pick or type up to four.
 - Finds a likely hiring contact and drafts a first-person outreach email you can regenerate.
 - Saves jobs to their own tab, and keeps your profile and contact details for next time.
 
 ## Install
 
 1. Open the [latest release](https://github.com/Karan1114Anand/resume-radar-app/releases/latest) on your phone.
-2. Download `ResumeRadar-v1.0.1-arm64-v8a.apk`. Most phones from the last several years use this one. Older 32-bit phones need the `armeabi-v7a` file.
+2. Download `ResumeRadar-v1.0.2-arm64-v8a.apk`. Most phones from the last several years use this one. Older 32-bit phones need the `armeabi-v7a` file.
 3. Optional: check the file against the SHA-256 listed in the release notes (`sha256sum <file>` on a computer).
 4. Open the downloaded file. If Android blocks it, allow installs from your browser or file manager when prompted, then try again.
 5. Launch ResumeRadar.
@@ -74,6 +76,10 @@ flutter build apk --release      # needs signing, see below
 ```
 
 Without `android/key.properties` the release build falls back to the debug key, which is fine for local testing. To sign your own build, create a keystore and add `android/key.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. The file is gitignored.
+
+## Download counts
+
+`scripts/download_stats.sh` prints GitHub's APK download count per release. The app sends no analytics.
 
 ## Architecture
 

@@ -8,7 +8,9 @@ class ResultsScreen extends StatefulWidget {
   final ResumeProfile profile;
   final List<String> locations;
   final String jobType;
-  final String jobProfile;
+  /// Field-of-work ids or typed names. Empty means auto-detect.
+  final List<String> fields;
+  final String postedWithin;
 
   /// Lets tests supply a fake client; the app always uses the default.
   final ApiClient? api;
@@ -18,7 +20,8 @@ class ResultsScreen extends StatefulWidget {
     required this.profile,
     required this.locations,
     required this.jobType,
-    required this.jobProfile,
+    this.fields = const [],
+    this.postedWithin = 'month',
     this.api,
   });
 
@@ -54,7 +57,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
         widget.profile,
         widget.locations,
         widget.jobType,
-        jobProfile: widget.jobProfile,
+        fields: widget.fields,
+        postedWithin: widget.postedWithin,
       );
       setState(() => _jobs = jobs);
     } catch (e) {
@@ -106,7 +110,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
       return _EmptyState(
         icon: Icons.search_off,
         title: 'Slow news day',
-        body: 'Nothing came back. Try more locations or switch the job type to "Both", then try again.',
+        body: 'Nothing recent came back. Go back and widen "Posted within", add locations, or switch the job type to "Both".',
         onRetry: _run,
       );
     }
@@ -129,7 +133,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Text(
             '${jobs.length} roles for ${widget.jobType.toLowerCase()} · ${widget.locations.join(", ")}'
-            '${widget.jobProfile != 'Auto' ? ' · ${jobProfiles[widget.jobProfile] ?? widget.jobProfile}' : ''}',
+            '${widget.fields.isEmpty ? '' : ' · ${widget.fields.map((f) => jobProfiles[f] ?? f).join(', ')}'}',
             style: const TextStyle(color: Colors.black54, fontSize: 13),
           ),
         ),
@@ -221,7 +225,7 @@ class _FilterBar extends StatelessWidget {
                   DropdownMenuItem(value: 'all', child: Text('All')),
                   DropdownMenuItem(value: 'remote', child: Text('Remote')),
                   DropdownMenuItem(value: 'hybrid', child: Text('Hybrid')),
-                  DropdownMenuItem(value: 'onsite', child: Text('Onsite')),
+                  DropdownMenuItem(value: 'on-site', child: Text('Onsite')),
                 ],
                 onChanged: (v) => onChanged(minScore, v ?? 'all', location),
               ),

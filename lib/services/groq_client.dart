@@ -22,6 +22,7 @@ class GroqClient {
     required String name,
     required Map<String, dynamic> schema,
     required int maxTokens,
+    String? reasoningEffort,
   }) async {
     http.Response res;
     try {
@@ -35,6 +36,7 @@ class GroqClient {
             body: jsonEncode({
               'model': model,
               'max_completion_tokens': maxTokens,
+              'reasoning_effort': ?reasoningEffort,
               'messages': [
                 {'role': 'system', 'content': system},
                 {'role': 'user', 'content': user},
